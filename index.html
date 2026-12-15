@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DRAWAM · From States to Transitions</title>
+<meta name="description" content="Revisiting representation alignment in world-action models. Explore dynamic alignment, transition targets and visual robustness on LIBERO-Plus.">
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body id="top">
+<nav><div class="navInner"><a href="#top" class="logo"><span class="wordmark"><img src="mark.svg" alt="">DRAWAM</span></a>
+<div class="navlinks"><a href="#film">Video</a><a href="#motivation">Motivation</a><a href="#method">Method</a><a href="#results">Results</a><a href="#team">Authors</a><a href="#citation">Citation</a></div>
+</div><i id="progress"></i></nav>
+<main>
+<header>
+<div class="eyebrow"><i></i>Dynamic Representation Alignment</div>
+<h1><span>From States to </span><em>Transitions</em></h1>
+<p class="subtitle">Revisiting Representation Alignment in World-Action Models</p>
+<p class="authors" id="authors">
+<a href="https://zhxie0117.github.io/" target="_blank" rel="noopener noreferrer" aria-label="Zhihao Xie, homepage (opens in a new tab)">Zhihao Xie<sup>1,2*</sup></a>
+<a href="https://yuanhaoxd.github.io/" target="_blank" rel="noopener noreferrer" aria-label="Yuanhao Wang, homepage (opens in a new tab)">Yuanhao Wang<sup>2*</sup></a>
+<a href="https://github.com/Jason2Wang07" target="_blank" rel="noopener noreferrer" aria-label="Jingxin Wang, GitHub profile (opens in a new tab)">Jingxin Wang<sup>3</sup></a>
+<a href="https://github.com/Tony-penguin2005" target="_blank" rel="noopener noreferrer" aria-label="Yuxin Cheng, GitHub profile (opens in a new tab)">Yuxin Cheng<sup>2</sup></a>
+<a href="https://ziyang-ye.github.io/" target="_blank" rel="noopener noreferrer" aria-label="Ziyang Ye, homepage (opens in a new tab)">Ziyang Ye<sup>1,4</sup></a>
+<a href="https://github.com/HaobroLi" target="_blank" rel="noopener noreferrer" aria-label="Haobo Li, GitHub profile (opens in a new tab)">Haobo Li<sup>5</sup></a>
+<span>Yanzhe Wu<sup>2</sup></span>
+<a href="https://boyaohan.github.io/" target="_blank" rel="noopener noreferrer" aria-label="Boyao Han, homepage (opens in a new tab)">Boyao Han<sup>1</sup></a>
+<span>Evelyn Zhang<sup>6</sup></span>
+<a href="https://junchao-cs.github.io/" target="_blank" rel="noopener noreferrer" aria-label="Junchao Huang, homepage (opens in a new tab)">Junchao Huang<sup>1,6</sup></a>
+<a href="https://wjf5203.github.io/" target="_blank" rel="noopener noreferrer" aria-label="Junfeng Wu, homepage (opens in a new tab)">Junfeng Wu<sup>2</sup></a>
+<a href="https://joyhuyy1412.github.io/" target="_blank" rel="noopener noreferrer" aria-label="Xinting Hu, homepage (opens in a new tab)">Xinting Hu<sup>3</sup></a>
+<a href="https://llijiang.github.io/" target="_blank" rel="noopener noreferrer" aria-label="Li Jiang, homepage (opens in a new tab)">Li Jiang<sup>1,6†</sup></a>
+</p>
+</header>
+<section id="film" class="wide" aria-label="Two-minute research video">
+<div class="screen"><video id="player" controls preload="metadata" playsinline poster="cover.jpg" src="DRAWAM.mp4" aria-label="DRAWAM · English narration"></video><button type="button" id="watch" aria-label="Play the two-minute DRAWAM video"><span><svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" aria-hidden="true"><path d="M5 3 L21 12 L5 21 Z"/></svg>Play video <small>02:00</small></span></button></div>
+<div class="chapters" id="chapters"></div>
+<div class="resources"><span>English narration and captions</span><div><a href="DRAWAM.mp4" download>Video (MP4) ↓</a><a href="DRAWAM.en.vtt" download>Captions (VTT) ↓</a></div></div>
+</section>
+<section class="wide" id="motivation">
+<div class="intro"><div class="index">01　/　Motivation</div>
+<h2>Which way is the gripper moving?</h2>
+<p>A single frame can show where the gripper is. A second frame reveals whether it is approaching the cup or pulling away. Can a world-action model learn that motion while ignoring changes in lighting and texture?</p></div>
+<div class="contrast">
+<div><div class="index">Static target</div><h3>What will be there?</h3>
+<div class="snap"><img src="s17.webp" alt="LIBERO observation"><strong>→</strong><span>f(o<sub>t+4</sub>)</span></div>
+<p>A future-frame target describes a scene, including static details that may be irrelevant to an action.</p></div>
+<div><div class="index">Transition target</div><h3>What changed?</h3>
+<div class="snap"><img src="s07.webp" alt="Current"><img src="s17.webp" alt="Future"><strong>→</strong><span>z<sub>t</sub></span></div>
+<p>With current features already available, the shared code learns to carry information needed to reconstruct the future.</p></div></div>
+</section>
+<section id="method" class="wide">
+<div class="intro"><div class="index">02　/　Method</div>
+<h2>How does a transition teach an action?</h2>
+<p>DRAWAM trains the action stream to predict how the scene changes. A teacher called UniLAM turns two observations into a single transition target.</p></div>
+<div id="pipeline" aria-label="Three stages of DRAWAM">
+<article class="stage"><div class="step"><span>01</span><h3>Teacher</h3><p>UniLAM combines semantics and geometry in a 32-dimensional code. Two decoders use that code and the current features to reconstruct the future features.</p></div><div class="blueprint" id="teacherFlow"></div></article>
+<article class="stage"><div class="step"><span>02</span><h3>Alignment</h3><p>Learned queries interact with action tokens. A shared projection maps each query to a prediction of the frozen teacher’s code for one view and time interval.</p></div><div class="blueprint" id="alignFlow"></div></article>
+<article class="stage"><div class="step"><span>03</span><h3>Inference</h3><p>The policy keeps its queries at deployment. It predicts actions from current observations, the instruction and the robot state, without the teacher or future frames.</p></div><div class="blueprint" id="inferFlow"></div></article>
+</div>
+<div class="teacher">
+<div class="exposition"><div class="index">Inside UniLAM</div>
+<h3>One code, two reconstructions</h3>
+<p>DINOv3 and Depth Anything 3 extract semantic and geometric features from each frame. One learned query reads both streams across time and projects their information into a 32-dimensional variational code.</p>
+<p>Each decoder sees its own current features and the same sampled code. One reconstructs future semantics, the other future geometry. An auxiliary head uses the code and current robot state to predict the change in end-effector state.</p></div>
+<div class="recon" id="recon"></div></div>
+<div class="policy"><div class="index">Inside the action stream</div><h3>32 action steps, 16 targets</h3>
+<p>In LIBERO, each four-step interval gets one query per camera. Select an interval to see how its two queries match the frozen teacher’s targets.</p>
+<div id="intervals"></div><div id="intervalnote" aria-live="polite"></div>
+<div class="loss"><span>L<sub>policy</sub> = L<sub>FM</sub> + λ L<sub>align</sub></span><p>Queries exchange information with action tokens. A cosine loss aligns their predictions with the teacher’s posterior means alongside flow matching for video and actions.</p></div></div>
+<div class="sensitivity">
+<div class="sText"><div class="index">Representation analysis</div>
+<h3>Where is the code sensitive?</h3>
+<p>Remove the temporal feature difference in one region at a time and measure the change in the code. Brighter areas indicate larger changes. Choose a sample to compare the sensitivity map with optical flow.</p>
+<div id="pick" class="picker"></div></div>
+<div id="maps"></div></div>
+</section>
+
+<section class="wide" id="results">
+<div class="intro"><div class="index">03　/　Evaluation</div>
+<h2>Where does alignment help?</h2>
+<p>On LIBERO-Plus, DRAWAM raises average success from <strong>74.0% to 83.7%</strong> over Fast-WAM-Joint. Success increases across all seven categories, with the largest gains under image noise (+19.8 points) and background changes (+16.2 points).</p></div>
+<div class="tabs" id="bench"></div><div class="chart"><div id="legend"></div><div id="bars"></div><p id="caveat"></p></div>
+<div class="transfer"><div class="index">RoboTwin 2.0　/　Clean to random</div><h3>Does alignment transfer across policies?</h3>
+<p>We train on clean demonstrations and evaluate in randomized environments. Both backbones benefit from transition alignment, with a larger gain for LingBot-VA.</p>
+<table><thead><tr><th scope="col">Backbone</th><th scope="col">Baseline</th><th scope="col">+ DRAWAM</th><th scope="col">Δ (pp)</th></tr></thead><tbody>
+<tr><th scope="row">Fast-WAM</th><td>1.9%</td><td>3.6%</td><td>+1.7</td></tr>
+<tr><th scope="row">LingBot-VA</th><td>29.8%</td><td>37.4%</td><td>+7.6</td></tr></tbody></table></div>
+<div class="ablation"><div><h3>Do two useful targets add up?</h3>
+<p>For both semantic and geometric features, transitions outperform static targets. Matching two independent targets gives 76.4% success on LIBERO-Plus. Combining the two signals in UniLAM before alignment raises success to 83.7%, a gain of 7.3 percentage points.</p></div>
+<div id="abl"></div></div></section>
+<section id="team" class="wide"><div class="index">04　/　Authors & affiliations</div><h2>DRAWAM</h2><div id="names">
+<a href="https://zhxie0117.github.io/" target="_blank" rel="noopener noreferrer" aria-label="Zhihao Xie, homepage (opens in a new tab)">Zhihao Xie<sup>1,2*</sup></a>
+<a href="https://yuanhaoxd.github.io/" target="_blank" rel="noopener noreferrer" aria-label="Yuanhao Wang, homepage (opens in a new tab)">Yuanhao Wang<sup>2*</sup></a>
+<a href="https://github.com/Jason2Wang07" target="_blank" rel="noopener noreferrer" aria-label="Jingxin Wang, GitHub profile (opens in a new tab)">Jingxin Wang<sup>3</sup></a>
+<a href="https://github.com/Tony-penguin2005" target="_blank" rel="noopener noreferrer" aria-label="Yuxin Cheng, GitHub profile (opens in a new tab)">Yuxin Cheng<sup>2</sup></a>
+<a href="https://ziyang-ye.github.io/" target="_blank" rel="noopener noreferrer" aria-label="Ziyang Ye, homepage (opens in a new tab)">Ziyang Ye<sup>1,4</sup></a>
+<a href="https://github.com/HaobroLi" target="_blank" rel="noopener noreferrer" aria-label="Haobo Li, GitHub profile (opens in a new tab)">Haobo Li<sup>5</sup></a>
+<span>Yanzhe Wu<sup>2</sup></span>
+<a href="https://boyaohan.github.io/" target="_blank" rel="noopener noreferrer" aria-label="Boyao Han, homepage (opens in a new tab)">Boyao Han<sup>1</sup></a>
+<span>Evelyn Zhang<sup>6</sup></span>
+<a href="https://junchao-cs.github.io/" target="_blank" rel="noopener noreferrer" aria-label="Junchao Huang, homepage (opens in a new tab)">Junchao Huang<sup>1,6</sup></a>
+<a href="https://wjf5203.github.io/" target="_blank" rel="noopener noreferrer" aria-label="Junfeng Wu, homepage (opens in a new tab)">Junfeng Wu<sup>2</sup></a>
+<a href="https://joyhuyy1412.github.io/" target="_blank" rel="noopener noreferrer" aria-label="Xinting Hu, homepage (opens in a new tab)">Xinting Hu<sup>3</sup></a>
+<a href="https://llijiang.github.io/" target="_blank" rel="noopener noreferrer" aria-label="Li Jiang, homepage (opens in a new tab)">Li Jiang<sup>1,6†</sup></a>
+</div>
+<div class="institutes"><span>¹ The Chinese University of Hong Kong, Shenzhen</span><span>² Huazhong University of Science and Technology</span><span>³ University of Science and Technology of China</span><span>⁴ Jilin University</span><span>⁵ Shanghai Jiao Tong University</span><span>⁶ SLAI</span></div><p class="credits">* Equal contribution　 † Corresponding author</p></section>
+<section class="wide" id="citation" aria-labelledby="citeHeading">
+  <div class="index">05　/　Citation</div>
+  <h2 id="citeHeading">Cite DRAWAM</h2>
+  <div class="bibcard">
+    <div class="bibtools">
+      <span class="biblabel">BibTeX</span>
+      <a id="bibfile" href="DRAWAM.bib" download="DRAWAM.bib">Download .bib <span aria-hidden="true">↓</span></a>
+      <button type="button" id="copybib">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="7" y="7" width="10" height="11" rx="2"/><path d="M4.5 13H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v.5"/></svg>
+        <span id="copylabel" aria-live="polite">Copy BibTeX</span>
+      </button>
+    </div>
+    <pre><code id="bibtext">@unpublished{xie2026drawam,
+  title  = {{From States to Transitions: Revisiting Representation Alignment in World-Action Models}},
+  author = {Xie, Zhihao and Wang, Yuanhao and Wang, Jingxin and
+            Cheng, Yuxin and Ye, Ziyang and Li, Haobo and
+            Wu, Yanzhe and Han, Boyao and Zhang, Evelyn and
+            Huang, Junchao and Wu, Junfeng and Hu, Xinting and Jiang, Li},
+  year   = {2026},
+  note   = {Manuscript}
+}</code></pre>
+  </div>
+</section>
+</main>
+<footer class="wide"><span class="wordmark"><img src="mark.svg" alt="">DRAWAM</span><a href="#top">Back to top ↑</a></footer></body></html>

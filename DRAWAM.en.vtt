@@ -1,0 +1,104 @@
+WEBVTT
+
+00:00:00.680 --> 00:00:03.314
+What should a robot learn from watching a scene change?
+
+00:00:03.384 --> 00:00:06.121
+That question is at the heart of DRAWAM.
+
+00:00:06.619 --> 00:00:11.162
+World-action models predict future video alongside robot actions.
+
+00:00:11.232 --> 00:00:14.484
+Predicting pixels means modeling the background, too.
+
+00:00:14.982 --> 00:00:17.835
+A single frame can hide the direction of motion.
+
+00:00:17.905 --> 00:00:21.039
+Is the gripper approaching the object, or pulling away?
+
+00:00:21.109 --> 00:00:22.771
+Two frames tell us which.
+
+00:00:23.269 --> 00:00:25.319
+We train a teacher called UniLAM.
+
+00:00:25.389 --> 00:00:28.657
+It sees two observations, four action steps apart.
+
+00:00:29.155 --> 00:00:31.900
+Two frozen encoders process both frames.
+
+00:00:31.970 --> 00:00:38.507
+DINOv3 captures semantic features, while Depth Anything 3 provides geometric information.
+
+00:00:39.005 --> 00:00:41.975
+One learned query reads both streams across time.
+
+00:00:42.045 --> 00:00:45.803
+It produces a shared, 32-dimensional transition code.
+
+00:00:46.301 --> 00:00:47.956
+What makes that code useful?
+
+00:00:48.026 --> 00:00:50.873
+Two decoders already know the current features.
+
+00:00:50.943 --> 00:00:55.316
+Using the same code, each must reconstruct its own future features.
+
+00:00:55.814 --> 00:00:58.597
+Now we freeze the teacher and train the policy.
+
+00:00:58.667 --> 00:01:02.735
+In LIBERO, we divide 32 action steps into eight intervals.
+
+00:01:02.805 --> 00:01:05.547
+Two cameras give us sixteen alignment targets.
+
+00:01:05.617 --> 00:01:08.092
+We use the posterior mean for each target.
+
+00:01:08.590 --> 00:01:12.049
+Each query corresponds to one camera and one interval.
+
+00:01:12.119 --> 00:01:16.232
+Queries interact with action tokens and predict the teacher’s codes.
+
+00:01:16.302 --> 00:01:20.069
+Cosine alignment complements the standard flow matching loss.
+
+00:01:20.567 --> 00:01:23.919
+At deployment, we keep the queries and remove the teacher.
+
+00:01:23.989 --> 00:01:26.654
+The policy acts without seeing future frames.
+
+00:01:27.152 --> 00:01:29.019
+Does the choice of target matter?
+
+00:01:29.089 --> 00:01:34.007
+On LIBERO-Plus, transitions outperform static features for both encoders.
+
+00:01:34.077 --> 00:01:37.551
+Two separate targets reach 76.4 percent.
+
+00:01:37.621 --> 00:01:41.897
+One shared target raises success to 83.7 percent.
+
+00:01:42.395 --> 00:01:45.829
+That’s 9.7 percentage points above the baseline.
+
+00:01:45.899 --> 00:01:49.277
+DRAWAM improves across all seven categories.
+
+00:01:49.347 --> 00:01:52.751
+The largest gains come under noise and background changes.
+
+00:01:53.249 --> 00:01:54.372
+The takeaway?
+
+00:01:54.442 --> 00:01:58.257
+Give the action stream a shared target for how the scene changes.
+
