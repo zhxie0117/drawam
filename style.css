@@ -217,3 +217,10 @@ section{padding:clamp(38px,4.3vw,60px) 0}
  .transfer table{font-size:12px}
  .navlinks{gap:10px}
 }
+
+.paper-links{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:12px;padding:0 10px 28px}
+.paper-links a:focus-visible{outline:3px solid var(--a);outline-offset:4px}
+.paper-links .btn{border-color:#c9cfe0}
+.paper-links .btn:hover{border-color:var(--a);color:var(--a)}
+@media(max-width:680px){.paper-links{gap:9px;padding-bottom:21px}.paper-links .cta small{font-size:11px;padding-left:7px}}
+@media(prefers-reduced-motion:reduce){.paper-links a{transition:none;transform:none}}
